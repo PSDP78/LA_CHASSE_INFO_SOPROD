@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Application SOPROD</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body {font-family: Arial; margin:0; background:#f5f2f7}
+header {background: linear-gradient(90deg,#d76bd9,#9c4dcc); color:white; padding:20px; text-align:center; font-size:22px}
+table {width:90%; margin:30px auto; border-collapse:collapse; background:white}
+th {background:#e15cd3; color:white; padding:12px; text-align:left}
+td {padding:10px; border-bottom:1px solid #eee}
+.label {background:#f3d5f0; font-weight:bold; width:40%}
+input {width:95%; padding:8px; border-radius:5px; border:1px solid #ccc}
+button {display:block; margin:20px auto; padding:12px 20px; background:#9c4dcc; color:white; border:none; border-radius:6px}
+</style>
+</head>
+<body>
+<header>📝 Saisie SOPROD</header>
+<table id="table">
+<tr><th>ELEMENTS A RETROUVER DANS SOPROD</th><th>VOS REPONSES</th></tr>
+</table>
+
+<button onclick="generatePDF()">📄 Générer PDF</button>
+
+<script>
+const champs = [
+"Raison Sociale",
+"Nom du Client",
+"Email du Client",
+"Nom du commercial",
+"Date de souscription de la commande",
+"REF PRIO : oui / non",
+"Activité",
+"Date de la dernière notification",
+"Type de la dernière notification",
+"Nombre de demande client",
+"Identité du Onboarder qui a finalisé le rdv Agenda",
+"Date de l’ONB MY CONNECT",
+"Identité du Onboarder qui a finalisé le rdv MyCONNECT",
+"Date et heure de l’ONB Agenda"
+];
+
+const table = document.getElementById("table");
+
+champs.forEach((label, index) => {
+    let row = table.insertRow();
+    let cell1 = row.insertCell(0);
+    cell1.className="label";
+    cell1.innerText = label;
+
+    let cell2 = row.insertCell(1);
+    let input = document.createElement("input");
+    input.id = "f"+index;
+    cell2.appendChild(input);
+});
+
+function generatePDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let y=10;
+
+    doc.setFontSize(14);
+    doc.text("Réponses SOPROD",10,y);
+    y+=10;
+
+    champs.forEach((label,index)=>{
+        let val = document.getElementById("f"+index).value || "Non renseigné";
+        if(y>280){doc.addPage();y=10;}
+        doc.setFontSize(10);
+        doc.text(label+" :",10,y);
+        doc.text(val,90,y);
+        y+=10;
+    });
+
+    doc.save("reponses_soprod.pdf");
+}
+</script>
+</body>
+</html>
